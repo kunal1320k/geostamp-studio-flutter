@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -105,28 +104,10 @@ class StudioController extends ChangeNotifier {
   bool _initialized = false;
   bool _isDisposed = false;
 
-  static const List<String> _stampIconAssets = <String>[
-    'brand-badge',
-    'thumb-pin',
-    'map-pointer',
-    'sun',
-    'partly',
-    'cloud',
-    'rain',
-    'night',
-    'compass',
-    'wind',
-    'humidity',
-    'pressure',
-    'magnetic',
-  ];
-
-  /// Initializes icon caches, sample canvas, saved preset, and sensor stream.
+  /// Initializes sample canvas, saved preset, and sensor stream.
   Future<void> initialize() async {
     if (_initialized || _isDisposed) return;
     _initialized = true;
-
-    await _preloadStampIcons();
 
     if (!skipStartupNetwork) {
       await loadPreset(silent: true);
@@ -136,24 +117,6 @@ class StudioController extends ChangeNotifier {
       _startTelemetryStream();
       unawaited(refreshMapThumbnail());
     }
-  }
-
-  /// Preloads bundled PNG icons used inside [StampOverlayPainter].
-  Future<void> _preloadStampIcons() async {
-    for (final name in _stampIconAssets) {
-      if (_isDisposed) return;
-      try {
-        final data = await rootBundle.load('assets/icons/$name.png');
-        final bytes = data.buffer.asUint8List();
-        final img = await _decodeUiImage(bytes);
-        if (img != null && !_isDisposed) {
-          _stampIcons[name] = img;
-        }
-      } catch (_) {
-        // Vector fallbacks inside StampOverlayPainter handle missing test assets.
-      }
-    }
-    if (!_isDisposed) notifyListeners();
   }
 
   /// Generates a crisp 1080x1440 gradient bokeh sample photo for instant preview.

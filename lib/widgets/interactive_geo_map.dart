@@ -5,7 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../models/geo_stamp_state.dart';
-import 'app_icon_badge.dart';
+import '../theme/lucide_icons.dart';
 
 /// Interactive geolocation map powered by [FlutterMap] with Esri Satellite,
 /// OpenStreetMap, Carto Dark, and Google Satellite layers, tap-to-place pin,
@@ -157,17 +157,17 @@ class _InteractiveGeoMapState extends State<InteractiveGeoMap> {
         LatLng(_clampLat(widget.lat), _normalizeLon(widget.lon));
 
     final borderCol = isDark
-        ? const Color(0x3DC4B5FD)
-        : const Color(0x476D28D9);
+        ? const Color(0x2EFFFFFF)
+        : const Color(0x330F172A);
     final overlayBg = isDark
-        ? const Color(0xD912101E)
+        ? const Color(0xD9111114)
         : const Color(0xEBFFFFFF);
 
     final mapBody = ClipRRect(
       borderRadius: BorderRadius.circular(widget.borderRadius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0D0B18) : const Color(0xFFEAE4FB),
+          color: isDark ? const Color(0xFF0D0D11) : const Color(0xFFE2E8F0),
           borderRadius: BorderRadius.circular(widget.borderRadius),
           border: Border.all(color: borderCol),
         ),
@@ -322,10 +322,12 @@ class _InteractiveGeoMapState extends State<InteractiveGeoMap> {
                     bg: overlayBg,
                     borderColor: borderCol,
                     onTap: () => _stepZoom(1),
-                    child: const AppIconBadge(
-                      iconName: 'zoom-in',
+                    child: Icon(
+                      LucideIcons.plus,
                       size: 16,
-                      fallbackIcon: Icons.add,
+                      color: isDark
+                          ? const Color(0xFFF4F1FF)
+                          : const Color(0xFF1C1535),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -334,10 +336,12 @@ class _InteractiveGeoMapState extends State<InteractiveGeoMap> {
                     bg: overlayBg,
                     borderColor: borderCol,
                     onTap: () => _stepZoom(-1),
-                    child: const AppIconBadge(
-                      iconName: 'zoom-out',
+                    child: Icon(
+                      LucideIcons.minus,
                       size: 16,
-                      fallbackIcon: Icons.remove,
+                      color: isDark
+                          ? const Color(0xFFF4F1FF)
+                          : const Color(0xFF1C1535),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -346,10 +350,12 @@ class _InteractiveGeoMapState extends State<InteractiveGeoMap> {
                     bg: overlayBg,
                     borderColor: borderCol,
                     onTap: _recenterToPin,
-                    child: const AppIconBadge(
-                      iconName: 'my-gps',
-                      size: 16,
-                      fallbackIcon: Icons.my_location,
+                    child: Icon(
+                      LucideIcons.locateFixed,
+                      size: 15,
+                      color: isDark
+                          ? const Color(0xFF38BDF8)
+                          : const Color(0xFF0284C7),
                     ),
                   ),
                 ],
@@ -377,8 +383,8 @@ class _InteractiveGeoMapState extends State<InteractiveGeoMap> {
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       color: isDark
-                          ? const Color(0xFFA69EC9)
-                          : const Color(0xFF5D5385),
+                          ? const Color(0xFFA1A1AA)
+                          : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -444,87 +450,114 @@ class _MapPinMarkerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedScale(
-      scale: isDragging ? 1.14 : 1.0,
+      scale: isDragging ? 1.18 : 1.0,
       duration: const Duration(milliseconds: 120),
       alignment: Alignment.bottomCenter,
       child: SizedBox(
         width: 36,
         height: 42,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: const Color(0xFF141024),
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: isDragging
-                      ? const Color(0xFFF87171)
-                      : const Color(0xFFC4B5FD),
-                  width: 1.5,
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x99000000),
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(7.5),
-                child: Image.asset(
-                  'assets/icons/map-pointer.png',
-                  width: 32,
-                  height: 32,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.location_on,
-                    color: Color(0xFFEF4444),
-                    size: 22,
-                  ),
-                ),
-              ),
-            ),
-            // Pointer tip triangle whose apex at (18, 42) aligns with exact coordinate.
-            CustomPaint(
-              size: const Size(12, 8),
-              painter: _PinTipPainter(
-                fillColor: isDragging
-                    ? const Color(0xFFEF4444)
-                    : const Color(0xFFC4B5FD),
-              ),
-            ),
-          ],
+        child: CustomPaint(
+          painter: _GoogleRedPinPainter(isDragging: isDragging),
         ),
       ),
     );
   }
 }
 
-class _PinTipPainter extends CustomPainter {
-  const _PinTipPainter({required this.fillColor});
+class _GoogleRedPinPainter extends CustomPainter {
+  const _GoogleRedPinPainter({required this.isDragging});
 
-  final Color fillColor;
+  final bool isDragging;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = ui.Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..close();
-    canvas.drawPath(
-      path,
+    final cx = size.width / 2;
+    final tipY = size.height - 2.0;
+    final r = size.width * 0.34;
+    final headCy = r + 3.0;
+
+    // Ground contact shadow ellipse
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, tipY),
+        width: isDragging ? 14 : 11,
+        height: isDragging ? 5 : 4,
+      ),
       Paint()
-        ..color = fillColor
+        ..color = const Color(0x66000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+
+    final pinPath = ui.Path()
+      ..moveTo(cx, tipY)
+      ..cubicTo(
+        cx - r * 1.18,
+        tipY - size.height * 0.28,
+        cx - r * 1.05,
+        headCy + r * 0.28,
+        cx - r,
+        headCy,
+      )
+      ..arcToPoint(
+        Offset(cx + r, headCy),
+        radius: Radius.circular(r),
+        clockwise: true,
+      )
+      ..cubicTo(
+        cx + r * 1.05,
+        headCy + r * 0.28,
+        cx + r * 1.18,
+        tipY - size.height * 0.28,
+        cx,
+        tipY,
+      )
+      ..close();
+
+    // Drop shadow behind pin
+    canvas.drawPath(
+      pinPath.shift(const Offset(0, 1.5)),
+      Paint()
+        ..color = const Color(0x55000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
+
+    // Classic Google Maps red gradient fill
+    canvas.drawPath(
+      pinPath,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(cx, headCy - r),
+          Offset(cx, tipY),
+          isDragging
+              ? const [Color(0xFFF87171), Color(0xFFDC2626)]
+              : const [Color(0xFFEA4335), Color(0xFFC5221F)],
+        )
         ..style = PaintingStyle.fill,
+    );
+
+    // Crisp outer rim
+    canvas.drawPath(
+      pinPath,
+      Paint()
+        ..color = const Color(0xFF991B1B)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1,
+    );
+
+    // Inner dark-red / white locator core
+    canvas.drawCircle(
+      Offset(cx, headCy),
+      r * 0.40,
+      Paint()..color = const Color(0xFF7F1D1D),
+    );
+    canvas.drawCircle(
+      Offset(cx, headCy),
+      r * 0.20,
+      Paint()..color = Colors.white,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _PinTipPainter oldDelegate) =>
-      oldDelegate.fillColor != fillColor;
+  bool shouldRepaint(covariant _GoogleRedPinPainter oldDelegate) =>
+      oldDelegate.isDragging != isDragging;
 }

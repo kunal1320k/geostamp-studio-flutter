@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/studio_controller.dart';
 import '../rendering/stamp_renderer.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_icon_badge.dart';
+import '../theme/lucide_icons.dart';
 
 /// Live Geo Camera viewfinder with 2Hz [StampOverlayPainter] HUD, 1x/2x zoom,
 /// exposure/brightness slider, camera flip, gallery fallback, and graceful
@@ -283,12 +283,11 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                 Container(
                   height: 50,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  color: const Color(0xD9090812),
+                  color: const Color(0xD909090B),
                   child: Row(
                     children: [
                       _CamActionChip(
-                        iconName: 'back',
-                        fallbackIcon: Icons.arrow_back_rounded,
+                        icon: LucideIcons.arrowLeft,
                         label: 'Editor',
                         onTap: _exitCamera,
                       ),
@@ -298,33 +297,35 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              const AppIconBadge(
-                                iconName: 'cam-gps',
-                                size: 15,
-                                fallbackIcon: Icons.gps_fixed,
+                              const Icon(
+                                LucideIcons.locateFixed,
+                                size: 14,
+                                color: Color(0xFF38BDF8),
                               ),
                               const SizedBox(width: 5),
                               Text(
                                 '${tel.lat.toStringAsFixed(4)}, ${tel.lon.toStringAsFixed(4)}',
                                 style: const TextStyle(
-                                  color: Color(0xFFDDD6FE),
+                                  color: Color(0xFFE0F2FE),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              const AppIconBadge(
-                                iconName: 'cam-compass',
-                                size: 15,
-                                fallbackIcon: Icons.explore,
+                              const Icon(
+                                LucideIcons.compass,
+                                size: 14,
+                                color: Color(0xFFA1A1AA),
                               ),
                               const SizedBox(width: 5),
                               Text(
                                 '$heading° ${_cardinal(tel.compassDeg)}',
                                 style: const TextStyle(
-                                  color: Color(0xFFA69EC9),
+                                  color: Color(0xFFA1A1AA),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
                             ],
@@ -333,15 +334,13 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                       ),
                       const SizedBox(width: 8),
                       _CamActionChip(
-                        iconName: 'cam-gps',
-                        fallbackIcon: Icons.my_location,
+                        icon: LucideIcons.locateFixed,
                         label: 'GPS',
                         onTap: widget.controller.locateMe,
                       ),
                       const SizedBox(width: 6),
                       _CamActionChip(
-                        iconName: 'flip-camera',
-                        fallbackIcon: Icons.cameraswitch_rounded,
+                        icon: LucideIcons.switchCamera,
                         label: 'Flip',
                         onTap: _flipCamera,
                       ),
@@ -376,14 +375,14 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xB8090812),
+                              color: const Color(0xCC09090B),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(color: c.borderStrong),
                             ),
                             child: Text(
                               _cameraStatusNote!,
                               style: const TextStyle(
-                                color: Color(0xFFE9D5FF),
+                                color: Color(0xFFBAE6FD),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -402,19 +401,19 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0x88090812),
+                              color: const Color(0x9909090B),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0x33C4B5FD),
+                                color: const Color(0x3D38BDF8),
                               ),
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const AppIconBadge(
-                                  iconName: 'brightness',
+                                const Icon(
+                                  LucideIcons.sun,
                                   size: 16,
-                                  fallbackIcon: Icons.brightness_6,
+                                  color: Color(0xFF38BDF8),
                                 ),
                                 SizedBox(
                                   height: 130,
@@ -473,8 +472,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _CamActionChip(
-                            iconName: 'gallery',
-                            fallbackIcon: Icons.photo_library_outlined,
+                            icon: LucideIcons.images,
                             label: 'Gallery',
                             onTap: widget.controller.pickImageFromGallery,
                           ),
@@ -508,8 +506,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
                             ),
                           ),
                           _CamActionChip(
-                            iconName: 'sync-weather',
-                            fallbackIcon: Icons.cloud_sync_outlined,
+                            icon: LucideIcons.cloudSun,
                             label: 'Sync Env',
                             onTap: widget.controller.fetchEnvironmentalData,
                           ),
@@ -529,7 +526,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
   Widget _buildViewfinderLayer() {
     if (_initializing) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFFA78BFA)),
+        child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
       );
     }
 
@@ -582,9 +579,9 @@ void _paintMockScene(
         Offset.zero,
         Offset(size.width, size.height),
         const <Color>[
-          Color(0xFF1D2442),
-          Color(0xFF3B1F5C),
-          Color(0xFF111827),
+          Color(0xFF0F172A),
+          Color(0xFF0C2D48),
+          Color(0xFF09090B),
         ],
         const <double>[0.0, 0.55, 1.0],
       ),
@@ -605,7 +602,7 @@ void _paintMockScene(
   // Viewfinder reticle
   final center = size.center(Offset.zero);
   final reticlePaint = Paint()
-    ..color = const Color(0x66C4B5FD)
+    ..color = const Color(0x6638BDF8)
     ..style = PaintingStyle.stroke
     ..strokeWidth = math.max(1.2, size.width * 0.002);
   canvas.drawCircle(center, size.shortestSide * 0.09, reticlePaint);
@@ -655,43 +652,37 @@ class _MockViewfinderPainter extends CustomPainter {
 
 class _CamActionChip extends StatelessWidget {
   const _CamActionChip({
-    required this.iconName,
-    required this.fallbackIcon,
+    required this.icon,
     required this.label,
     required this.onTap,
   });
 
-  final String iconName;
-  final IconData fallbackIcon;
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF18152B),
+      color: const Color(0xFF18181D),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: Color(0x3DC4B5FD)),
+        borderRadius: BorderRadius.circular(9),
+        side: const BorderSide(color: Color(0x3838BDF8)),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(9),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6.5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIconBadge(
-                iconName: iconName,
-                size: 14,
-                fallbackIcon: fallbackIcon,
-              ),
-              const SizedBox(width: 5),
+              Icon(icon, size: 14.5, color: const Color(0xFF7DD3FC)),
+              const SizedBox(width: 6),
               Text(
                 label,
                 style: const TextStyle(
-                  color: Color(0xFFF4F1FF),
+                  color: Color(0xFFFAFAFA),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -725,15 +716,15 @@ class _ZoomPill extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: active ? const Color(0xFFA78BFA) : const Color(0x1FFFFFFF),
+          color: active ? const Color(0xFF38BDF8) : const Color(0x1FFFFFFF),
           border: Border.all(
-            color: active ? const Color(0xFFA78BFA) : const Color(0x33FFFFFF),
+            color: active ? const Color(0xFF38BDF8) : const Color(0x33FFFFFF),
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: active ? const Color(0xFF090812) : Colors.white,
+            color: active ? const Color(0xFF04131D) : Colors.white,
             fontSize: 11,
             fontWeight: FontWeight.w700,
           ),

@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/studio_controller.dart';
 import '../models/geo_stamp_state.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_icon_badge.dart';
+import '../theme/lucide_icons.dart';
 import '../widgets/interactive_geo_map.dart';
+import '../widgets/studio_ui.dart';
 
-/// Renders the active inspector tab content for both the desktop 415px
+/// Renders the active inspector tab content for both the desktop 384px
 /// sidebar and the mobile slide-up sheet.
 class InspectorTabBody extends StatelessWidget {
   const InspectorTabBody({
@@ -87,8 +88,8 @@ class _CropTab extends StatelessWidget {
             ),
           )
         : Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 7,
+            runSpacing: 7,
             children: _aspectOptions
                 .map(
                   (label) => _AspectPill(
@@ -105,33 +106,30 @@ class _CropTab extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _GeoButton(
-            iconName: 'rotate-left',
-            fallbackIcon: Icons.rotate_left,
+          StudioButton(
+            icon: LucideIcons.rotateCcw,
             label: 'Rotate -90°',
             compact: true,
             onTap: controller.rotateLeft,
           ),
-          const SizedBox(width: 6),
-          _GeoButton(
-            iconName: 'rotate-right',
-            fallbackIcon: Icons.rotate_right,
+          const SizedBox(width: 7),
+          StudioButton(
+            icon: LucideIcons.rotateCw,
             label: 'Rotate +90°',
             compact: true,
             onTap: controller.rotateRight,
           ),
-          const SizedBox(width: 6),
-          _GeoButton(
-            iconName: 'flip-horiz',
-            fallbackIcon: Icons.flip,
+          const SizedBox(width: 7),
+          StudioButton(
+            icon: LucideIcons.flipHorizontal2,
             label: 'Flip H',
             compact: true,
+            active: transform.flipH,
             onTap: controller.flipHorizontal,
           ),
-          const SizedBox(width: 6),
-          _GeoButton(
-            iconName: 'reset-defaults',
-            fallbackIcon: Icons.restart_alt,
+          const SizedBox(width: 7),
+          StudioButton(
+            icon: LucideIcons.eraser,
             label: 'Reset Crop',
             compact: true,
             isDanger: true,
@@ -143,7 +141,7 @@ class _CropTab extends StatelessWidget {
 
     if (compact) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,8 +157,9 @@ class _CropTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Crop & Orientation',
+          icon: LucideIcons.crop,
           children: [
             Text(
               'Aspect Ratio',
@@ -204,13 +203,13 @@ class _AspectPill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           child: Text(
             label,
             style: TextStyle(
               color: active ? c.titleColor : c.muted,
               fontSize: 11.5,
-              fontWeight: FontWeight.w600,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ),
@@ -252,11 +251,11 @@ class _MapTabState extends State<_MapTab> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Search Place, Plus Code or GPS',
-          trailing: _GeoButton(
-            iconName: 'my-gps',
-            fallbackIcon: Icons.my_location,
+          icon: LucideIcons.map,
+          trailing: StudioButton(
+            icon: LucideIcons.locateFixed,
             label: ctrl.isFetchingLocation ? 'Locating...' : 'My GPS',
             compact: true,
             onTap: ctrl.locateMe,
@@ -268,20 +267,28 @@ class _MapTabState extends State<_MapTab> {
                   child: TextField(
                     controller: _searchCtrl,
                     style: TextStyle(color: c.text, fontSize: 12),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Place, Plus Code, or "48.858, 2.294"',
+                      prefixIcon: Icon(
+                        LucideIcons.search,
+                        size: 15,
+                        color: c.muted,
+                      ),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 34,
+                      ),
                     ),
                     onChanged: ctrl.onSearchQueryChanged,
                     onSubmitted: (v) => ctrl.searchPlaces(v, directJump: true),
                   ),
                 ),
                 const SizedBox(width: 6),
-                _GeoButton(
-                  iconName: 'search',
-                  fallbackIcon: Icons.search,
+                StudioButton(
+                  icon: LucideIcons.search,
                   label: 'Search',
                   compact: true,
-                  isSecondaryAccent: true,
+                  isPrimaryAccent: true,
                   onTap: () => ctrl.searchPlaces(
                     _searchCtrl.text,
                     directJump: true,
@@ -311,6 +318,11 @@ class _MapTabState extends State<_MapTab> {
                     final item = ctrl.searchResults[idx];
                     return ListTile(
                       dense: true,
+                      leading: Icon(
+                        LucideIcons.mapPin,
+                        size: 15,
+                        color: c.accent,
+                      ),
                       title: Text(
                         item.label,
                         maxLines: 1,
@@ -347,9 +359,10 @@ class _MapTabState extends State<_MapTab> {
               onZoomChanged: ctrl.setMapZoom,
             ),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: _LabeledDropdown<MapLayerKind>(
+                  child: StudioDropdown<MapLayerKind>(
                     label: 'Map Layer',
                     value: settings.mapLayer,
                     items: MapLayerKind.values
@@ -365,27 +378,17 @@ class _MapTabState extends State<_MapTab> {
                     },
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Stamp Map Zoom (${settings.mapZoom})',
-                        style: TextStyle(
-                          color: c.muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Slider(
-                        min: 11,
-                        max: 18,
-                        divisions: 7,
-                        value: settings.mapZoom.clamp(11, 18).toDouble(),
-                        onChanged: (v) => ctrl.setMapZoom(v.round()),
-                      ),
-                    ],
+                  child: StudioSliderRow(
+                    label: 'Map Zoom',
+                    valueText: '${settings.mapZoom}x',
+                    icon: LucideIcons.zoomIn,
+                    min: 11,
+                    max: 18,
+                    divisions: 7,
+                    value: settings.mapZoom.clamp(11, 18).toDouble(),
+                    onChanged: (v) => ctrl.setMapZoom(v.round()),
                   ),
                 ),
               ],
@@ -393,11 +396,11 @@ class _MapTabState extends State<_MapTab> {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Coordinates & Address',
-          trailing: _GeoButton(
-            iconName: 'auto-address',
-            fallbackIcon: Icons.place_outlined,
+          icon: LucideIcons.mapPin,
+          trailing: StudioButton(
+            icon: LucideIcons.navigation,
             label: 'Auto-Address',
             compact: true,
             onTap: ctrl.reverseGeocodeCurrentLocation,
@@ -406,7 +409,7 @@ class _MapTabState extends State<_MapTab> {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Latitude (°)',
                     value: tel.lat.toStringAsFixed(6),
                     keyboardType: const TextInputType.numberWithOptions(
@@ -428,7 +431,7 @@ class _MapTabState extends State<_MapTab> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Longitude (°)',
                     value: tel.lon.toStringAsFixed(6),
                     keyboardType: const TextInputType.numberWithOptions(
@@ -450,21 +453,21 @@ class _MapTabState extends State<_MapTab> {
                 ),
               ],
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Plus Code',
               value: tel.plusCode,
               onSubmittedOrChanged: (v) => ctrl.updateTelemetry(
                 (t) => t.copyWith(plusCode: v),
               ),
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Location Title',
               value: tel.addressLine1,
               onSubmittedOrChanged: (v) => ctrl.updateTelemetry(
                 (t) => t.copyWith(addressLine1: v),
               ),
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Full Address Line',
               value: tel.addressLine2,
               maxLines: 2,
@@ -490,7 +493,6 @@ class _StampTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.geoColors;
     final stamp = controller.state.stamp;
     final parsedDt = DateTime.tryParse(stamp.dateTimeIso) ?? DateTime.now();
     final dtFormatted =
@@ -500,24 +502,24 @@ class _StampTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Brand & Timestamp',
-          trailing: _GeoButton(
-            iconName: 'set-now',
-            fallbackIcon: Icons.schedule,
+          icon: LucideIcons.stamp,
+          trailing: StudioButton(
+            icon: LucideIcons.clock,
             label: 'Sync Now',
             compact: true,
             onTap: controller.syncTimestampNow,
           ),
           children: [
-            _SyncedTextField(
+            StudioTextField(
               label: 'Brand Title',
               value: stamp.brandTitle,
               onSubmittedOrChanged: (v) => controller.updateStamp(
                 (s) => s.copyWith(brandTitle: v),
               ),
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Timestamp (ISO or YYYY-MM-DD HH:mm)',
               value: dtFormatted,
               onSubmittedOrChanged: (v) {
@@ -530,14 +532,14 @@ class _StampTab extends StatelessWidget {
                 }
               },
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Note Line',
               value: stamp.noteText,
               onSubmittedOrChanged: (v) => controller.updateStamp(
                 (s) => s.copyWith(noteText: v),
               ),
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Custom Field (Optional)',
               value: stamp.customField,
               hintText: 'Optional site or tag',
@@ -548,13 +550,14 @@ class _StampTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Stamp Style & Layout',
+          icon: LucideIcons.slidersHorizontal,
           children: [
             Row(
               children: [
                 Expanded(
-                  child: _LabeledDropdown<StampTemplate>(
+                  child: StudioDropdown<StampTemplate>(
                     label: 'Template',
                     value: stamp.template,
                     items: const <DropdownMenuItem<StampTemplate>>[
@@ -580,7 +583,7 @@ class _StampTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Map Corner Label',
                     value: stamp.mapCornerLabel,
                     onSubmittedOrChanged: (v) => controller.updateStamp(
@@ -593,42 +596,28 @@ class _StampTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Size (${(stamp.sizeScale * 100).round()}%)',
-                        style: TextStyle(color: c.muted, fontSize: 11),
-                      ),
-                      Slider(
-                        min: 0.65,
-                        max: 1.45,
-                        value: stamp.sizeScale,
-                        onChanged: (v) => controller.updateStamp(
-                          (s) => s.copyWith(sizeScale: v),
-                        ),
-                      ),
-                    ],
+                  child: StudioSliderRow(
+                    label: 'Size',
+                    valueText: '${(stamp.sizeScale * 100).round()}%',
+                    min: 0.65,
+                    max: 1.45,
+                    value: stamp.sizeScale,
+                    onChanged: (v) => controller.updateStamp(
+                      (s) => s.copyWith(sizeScale: v),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Opacity (${(stamp.opacity * 100).round()}%)',
-                        style: TextStyle(color: c.muted, fontSize: 11),
-                      ),
-                      Slider(
-                        min: 0.25,
-                        max: 0.98,
-                        value: stamp.opacity,
-                        onChanged: (v) => controller.updateStamp(
-                          (s) => s.copyWith(opacity: v),
-                        ),
-                      ),
-                    ],
+                  child: StudioSliderRow(
+                    label: 'Opacity',
+                    valueText: '${(stamp.opacity * 100).round()}%',
+                    min: 0.25,
+                    max: 0.98,
+                    value: stamp.opacity,
+                    onChanged: (v) => controller.updateStamp(
+                      (s) => s.copyWith(opacity: v),
+                    ),
                   ),
                 ),
               ],
@@ -636,17 +625,15 @@ class _StampTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _GeoButton(
-                    iconName: 'choose-logo',
-                    fallbackIcon: Icons.add_photo_alternate_outlined,
+                  child: StudioButton(
+                    icon: LucideIcons.imagePlus,
                     label: 'Choose Custom Logo',
                     onTap: controller.pickCustomLogo,
                   ),
                 ),
                 const SizedBox(width: 8),
-                _GeoButton(
-                  iconName: 'close',
-                  fallbackIcon: Icons.close,
+                StudioButton(
+                  icon: LucideIcons.x,
                   label: 'Reset',
                   isDanger: true,
                   onTap: controller.clearCustomLogo,
@@ -656,66 +643,77 @@ class _StampTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Stamp Elements (10 Toggles)',
+          icon: LucideIcons.layers,
           children: [
-            _ToggleSwitchGrid(
-              items: <_ToggleEntry>[
-                _ToggleEntry(
+            StudioToggleGrid(
+              items: <StudioToggleEntry>[
+                StudioToggleEntry(
+                  icon: LucideIcons.eye,
                   label: 'Enable Stamp',
                   value: stamp.enabled,
                   onChanged: (v) =>
                       controller.updateStamp((s) => s.copyWith(enabled: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.map,
                   label: 'Map Thumbnail',
                   value: stamp.showMapThumb,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showMapThumb: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.sparkles,
                   label: 'Top Right Badge',
                   value: stamp.showTopBadge,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showTopBadge: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.image,
                   label: 'App / Custom Icon',
                   value: stamp.showCustomIcon,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showCustomIcon: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.crosshair,
                   label: 'Plus Code',
                   value: stamp.showPlusCode,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showPlusCode: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.info,
                   label: 'Note & Custom Field',
                   value: stamp.showNote,
                   onChanged: (v) =>
                       controller.updateStamp((s) => s.copyWith(showNote: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.thermometer,
                   label: 'Temp & Compass',
                   value: stamp.showTempCompass,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showTempCompass: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.cloudSun,
                   label: 'Weather & Sensors',
                   value: stamp.showEnvRow,
                   onChanged: (v) =>
                       controller.updateStamp((s) => s.copyWith(showEnvRow: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.navigation,
                   label: 'Show Altitude',
                   value: stamp.showAltitude,
                   onChanged: (v) => controller
                       .updateStamp((s) => s.copyWith(showAltitude: v)),
                 ),
-                _ToggleEntry(
+                StudioToggleEntry(
+                  icon: LucideIcons.mapPin,
                   label: 'Red Map Pin',
                   value: stamp.showRedPin,
                   onChanged: (v) =>
@@ -746,21 +744,21 @@ class _EnvTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Environmental Telemetry & Sensors',
-          trailing: _GeoButton(
-            iconName: 'fetch-weather',
-            fallbackIcon: Icons.cloud_sync_outlined,
+          icon: LucideIcons.cloudSun,
+          trailing: StudioButton(
+            icon: LucideIcons.cloudDownload,
             label: controller.isFetchingEnv ? 'Syncing...' : 'Sync Telemetry',
             compact: true,
-            isSecondaryAccent: true,
+            isPrimaryAccent: true,
             onTap: controller.fetchEnvironmentalData,
           ),
           children: [
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Latitude (°)',
                     value: tel.lat.toStringAsFixed(6),
                     keyboardType: const TextInputType.numberWithOptions(
@@ -782,7 +780,7 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Longitude (°)',
                     value: tel.lon.toStringAsFixed(6),
                     keyboardType: const TextInputType.numberWithOptions(
@@ -804,7 +802,7 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Altitude (m)',
                     value: tel.alt.round().toString(),
                     keyboardType: TextInputType.number,
@@ -821,9 +819,10 @@ class _EnvTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Temperature (°C)',
                     value: (tel.tempC ?? 22).toString(),
+                    prefixIcon: LucideIcons.thermometer,
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: true,
                     ),
@@ -838,7 +837,7 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _LabeledDropdown<WeatherKind>(
+                  child: StudioDropdown<WeatherKind>(
                     label: 'Weather',
                     value: tel.weather,
                     items: const <DropdownMenuItem<WeatherKind>>[
@@ -876,9 +875,10 @@ class _EnvTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Compass (°)',
                     value: tel.compassDeg.round().toString(),
+                    prefixIcon: LucideIcons.compass,
                     keyboardType: TextInputType.number,
                     onSubmittedOrChanged: (v) {
                       final d = double.tryParse(v.trim());
@@ -894,9 +894,10 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Wind (km/h)',
                     value: (tel.windKmh ?? 0).toString(),
+                    prefixIcon: LucideIcons.wind,
                     keyboardType: TextInputType.number,
                     onSubmittedOrChanged: (v) {
                       final d = int.tryParse(v.trim());
@@ -912,9 +913,10 @@ class _EnvTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Humidity (%)',
                     value: (tel.humidityPct ?? 0).toString(),
+                    prefixIcon: LucideIcons.droplets,
                     keyboardType: TextInputType.number,
                     onSubmittedOrChanged: (v) {
                       final d = int.tryParse(v.trim());
@@ -928,9 +930,10 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Pressure (hPa)',
                     value: (tel.pressureHpa ?? 1013).toString(),
+                    prefixIcon: LucideIcons.gauge,
                     keyboardType: TextInputType.number,
                     onSubmittedOrChanged: (v) {
                       final d = int.tryParse(v.trim());
@@ -943,9 +946,10 @@ class _EnvTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Magnetic (µT)',
                     value: tel.magUt.toStringAsFixed(1),
+                    prefixIcon: LucideIcons.magnet,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -984,11 +988,11 @@ class _ExifTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Camera & Metadata Tags',
-          trailing: _GeoButton(
-            iconName: 'clear-exif',
-            fallbackIcon: Icons.delete_sweep_outlined,
+          icon: LucideIcons.aperture,
+          trailing: StudioButton(
+            icon: LucideIcons.trash2,
             label: 'Clear',
             compact: true,
             isDanger: true,
@@ -998,7 +1002,7 @@ class _ExifTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Camera Make',
                     value: exif.make,
                     onSubmittedOrChanged: (v) =>
@@ -1007,7 +1011,7 @@ class _ExifTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Camera Model',
                     value: exif.model,
                     onSubmittedOrChanged: (v) =>
@@ -1016,7 +1020,7 @@ class _ExifTab extends StatelessWidget {
                 ),
               ],
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'Software',
               value: exif.software,
               onSubmittedOrChanged: (v) =>
@@ -1025,7 +1029,7 @@ class _ExifTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Exposure (e.g. 1/125)',
                     value: exif.exposure,
                     onSubmittedOrChanged: (v) =>
@@ -1034,7 +1038,7 @@ class _ExifTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Aperture (f-number)',
                     value: exif.fNumber,
                     onSubmittedOrChanged: (v) =>
@@ -1046,7 +1050,7 @@ class _ExifTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'ISO Speed',
                     value: exif.iso,
                     keyboardType: TextInputType.number,
@@ -1056,7 +1060,7 @@ class _ExifTab extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _SyncedTextField(
+                  child: StudioTextField(
                     label: 'Focal Length (mm)',
                     value: exif.focalLength,
                     onSubmittedOrChanged: (v) => controller
@@ -1065,7 +1069,7 @@ class _ExifTab extends StatelessWidget {
                 ),
               ],
             ),
-            _SyncedTextField(
+            StudioTextField(
               label: 'UserComment (ASCII)',
               value: exif.userComment,
               hintText: 'Optional EXIF comment',
@@ -1075,8 +1079,9 @@ class _ExifTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Raw EXIF Dump Inspector',
+          icon: LucideIcons.fileCode2,
           children: [
             Container(
               width: double.infinity,
@@ -1084,7 +1089,7 @@ class _ExifTab extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: c.inputBg,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: c.border),
               ),
               child: SingleChildScrollView(
@@ -1124,27 +1129,28 @@ class _SettingsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        _GeoCard(
+        StudioCard(
           title: 'Appearance & Map Defaults',
+          icon: LucideIcons.settings2,
           children: [
-            _LabeledDropdown<AppThemeMode>(
+            StudioDropdown<AppThemeMode>(
               label: 'App Theme',
               value: settings.themeMode,
               items: const <DropdownMenuItem<AppThemeMode>>[
                 DropdownMenuItem(
                   value: AppThemeMode.dark,
-                  child: Text('Lavender Dark'),
+                  child: Text('Obsidian Dark'),
                 ),
                 DropdownMenuItem(
                   value: AppThemeMode.light,
-                  child: Text('Lavender Light'),
+                  child: Text('Daylight Light'),
                 ),
               ],
               onChanged: (v) {
                 if (v != null) controller.setThemeMode(v);
               },
             ),
-            _LabeledDropdown<MapLayerKind>(
+            StudioDropdown<MapLayerKind>(
               label: 'Default Map Layer',
               value: settings.mapLayer,
               items: MapLayerKind.values
@@ -1162,10 +1168,12 @@ class _SettingsTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Telemetry & Automation',
+          icon: LucideIcons.refreshCw,
           children: [
-            _SwitchTile(
+            StudioSwitchTile(
+              icon: LucideIcons.mapPin,
               label: 'Auto Fetch Address',
               subtitle: 'Reverse-geocode when coordinates move',
               value: tel.autoFetchAddress,
@@ -1173,7 +1181,8 @@ class _SettingsTab extends StatelessWidget {
                 (t) => t.copyWith(autoFetchAddress: v),
               ),
             ),
-            _SwitchTile(
+            StudioSwitchTile(
+              icon: LucideIcons.cloudSun,
               label: 'Auto Fetch Weather & Elevation',
               subtitle: 'Sync Open-Meteo telemetry on pin move',
               value: tel.autoFetchWeather,
@@ -1181,7 +1190,8 @@ class _SettingsTab extends StatelessWidget {
                 (t) => t.copyWith(autoFetchWeather: v),
               ),
             ),
-            _SwitchTile(
+            StudioSwitchTile(
+              icon: LucideIcons.compass,
               label: 'Mock Telemetry (Web Debug)',
               subtitle: 'Simulate live compass, µT & hPa stream on Web',
               value: settings.mockSensorsOnWeb,
@@ -1190,34 +1200,32 @@ class _SettingsTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _GeoCard(
+        StudioCard(
           title: 'Presets (Local Storage)',
+          icon: LucideIcons.bookmarkPlus,
           children: [
             Row(
               children: [
                 Expanded(
-                  child: _GeoButton(
-                    iconName: 'save-preset',
-                    fallbackIcon: Icons.save_outlined,
+                  child: StudioButton(
+                    icon: LucideIcons.save,
                     label: 'Save Preset',
-                    isSecondaryAccent: true,
+                    isPrimaryAccent: true,
                     onTap: controller.savePreset,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _GeoButton(
-                    iconName: 'load-preset',
-                    fallbackIcon: Icons.restore_page_outlined,
+                  child: StudioButton(
+                    icon: LucideIcons.folderOpen,
                     label: 'Load Preset',
                     onTap: () => controller.loadPreset(),
                   ),
                 ),
               ],
             ),
-            _GeoButton(
-              iconName: 'reset-defaults',
-              fallbackIcon: Icons.restart_alt,
+            StudioButton(
+              icon: LucideIcons.rotateCcw,
               label: 'Reset All Defaults',
               isDanger: true,
               onTap: controller.resetPresetAndDefaults,
@@ -1229,410 +1237,6 @@ class _SettingsTab extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-// =============================================================================
-// REUSABLE FORM & CARD PRIMITIVES
-// =============================================================================
-
-class _GeoCard extends StatelessWidget {
-  const _GeoCard({
-    required this.title,
-    required this.children,
-    this.trailing,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: c.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title.toUpperCase(),
-                  style: TextStyle(
-                    color: c.titleColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-              ),
-              ?trailing,
-            ],
-          ),
-          const SizedBox(height: 10),
-          for (var i = 0; i < children.length; i++) ...[
-            children[i],
-            if (i != children.length - 1) const SizedBox(height: 9),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _GeoButton extends StatelessWidget {
-  const _GeoButton({
-    required this.iconName,
-    required this.fallbackIcon,
-    required this.label,
-    required this.onTap,
-    this.compact = false,
-    this.isSecondaryAccent = false,
-    this.isDanger = false,
-  });
-
-  final String iconName;
-  final IconData fallbackIcon;
-  final String label;
-  final VoidCallback onTap;
-  final bool compact;
-  final bool isSecondaryAccent;
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    final Color bg;
-    final Color fg;
-    final Color border;
-
-    if (isDanger) {
-      bg = c.danger.withValues(alpha: 0.14);
-      fg = c.danger;
-      border = c.danger.withValues(alpha: 0.38);
-    } else if (isSecondaryAccent) {
-      bg = c.accentStrong;
-      fg = Colors.white;
-      border = c.accent.withValues(alpha: 0.55);
-    } else {
-      bg = c.panel2;
-      fg = c.text;
-      border = c.borderStrong;
-    }
-
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: border),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 9 : 12,
-            vertical: compact ? 6 : 8,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AppIconBadge(
-                iconName: iconName,
-                size: compact ? 15 : 17,
-                fallbackIcon: fallbackIcon,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: fg,
-                    fontSize: compact ? 11 : 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SyncedTextField extends StatefulWidget {
-  const _SyncedTextField({
-    required this.label,
-    required this.value,
-    required this.onSubmittedOrChanged,
-    this.hintText,
-    this.maxLines = 1,
-    this.keyboardType,
-  });
-
-  final String label;
-  final String value;
-  final ValueChanged<String> onSubmittedOrChanged;
-  final String? hintText;
-  final int maxLines;
-  final TextInputType? keyboardType;
-
-  @override
-  State<_SyncedTextField> createState() => _SyncedTextFieldState();
-}
-
-class _SyncedTextFieldState extends State<_SyncedTextField> {
-  late final TextEditingController _ctrl;
-  late final FocusNode _focus;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(text: widget.value);
-    _focus = FocusNode();
-  }
-
-  @override
-  void didUpdateWidget(covariant _SyncedTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!_focus.hasFocus && widget.value != _ctrl.text) {
-      _ctrl.text = widget.value;
-    }
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.label,
-          style: TextStyle(
-            color: c.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 4),
-        TextField(
-          controller: _ctrl,
-          focusNode: _focus,
-          maxLines: widget.maxLines,
-          keyboardType: widget.keyboardType,
-          style: TextStyle(color: c.text, fontSize: 12),
-          decoration: InputDecoration(hintText: widget.hintText),
-          onChanged: widget.onSubmittedOrChanged,
-          onSubmitted: widget.onSubmittedOrChanged,
-        ),
-      ],
-    );
-  }
-}
-
-class _LabeledDropdown<T> extends StatelessWidget {
-  const _LabeledDropdown({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  final String label;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: c.muted,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 4),
-        DropdownButtonFormField<T>(
-          initialValue: value,
-          items: items,
-          onChanged: onChanged,
-          isExpanded: true,
-          dropdownColor: c.panel,
-          style: TextStyle(color: c.text, fontSize: 12),
-          decoration: const InputDecoration(),
-        ),
-      ],
-    );
-  }
-}
-
-class _ToggleEntry {
-  const _ToggleEntry({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-}
-
-class _ToggleSwitchGrid extends StatelessWidget {
-  const _ToggleSwitchGrid({required this.items});
-
-  final List<_ToggleEntry> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    final rows = <Widget>[];
-    for (var i = 0; i < items.length; i += 2) {
-      final left = items[i];
-      final right = i + 1 < items.length ? items[i + 1] : null;
-      rows.add(
-        Row(
-          children: [
-            Expanded(child: _buildToggleTile(c, left)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: right != null
-                  ? _buildToggleTile(c, right)
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-      );
-      if (i + 2 < items.length) {
-        rows.add(const SizedBox(height: 6));
-      }
-    }
-    return Column(children: rows);
-  }
-
-  Widget _buildToggleTile(GeoThemeColors c, _ToggleEntry entry) {
-    return InkWell(
-      onTap: () => entry.onChanged(!entry.value),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: c.inputBg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: entry.value ? c.accent.withValues(alpha: 0.45) : c.border,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                entry.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: c.text,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Transform.scale(
-              scale: 0.78,
-              child: Switch.adaptive(
-                value: entry.value,
-                onChanged: entry.onChanged,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SwitchTile extends StatelessWidget {
-  const _SwitchTile({
-    required this.label,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.geoColors;
-    return InkWell(
-      onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: c.inputBg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.border),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: c.text,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: c.muted, fontSize: 10.5),
-                  ),
-                ],
-              ),
-            ),
-            Switch.adaptive(
-              value: value,
-              onChanged: onChanged,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/geo_stamp_state.dart';
 import '../rendering/stamp_renderer.dart';
-import 'app_icon_badge.dart';
+import '../theme/app_theme.dart';
+import '../theme/lucide_icons.dart';
 
 /// Lightroom-style interactive photo preview & crop stage.
 ///
@@ -140,7 +141,7 @@ class _PhotoCropStageState extends State<PhotoCropStage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final c = context.geoColors;
     final activeImg = _activeImage;
     final hasImage = activeImg != null || widget.state.imageBytes != null;
 
@@ -162,21 +163,19 @@ class _PhotoCropStageState extends State<PhotoCropStage> {
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(0, -0.3),
+                center: const Alignment(0, -0.2),
                 radius: 1.0,
-                colors: isDark
-                    ? const [Color(0xFF19152E), Color(0xFF090812)]
-                    : const [Color(0xFFEDE9FE), Color(0xFFE4DDF8)],
+                colors: [c.stageStart, c.stageEnd],
               ),
             ),
             child: !hasImage
                 ? _EmptyDropPlaceholder(
-                    isDark: isDark,
+                    isDark: theme.brightness == Brightness.dark,
                     onTapUpload: widget.onTapUpload,
                   )
                 : activeImg == null
                     ? const Center(child: CircularProgressIndicator())
-                    : _buildPhotoStage(context, activeImg, isDark),
+                    : _buildPhotoStage(context, activeImg, theme.brightness == Brightness.dark),
           ),
 
           if (_isDraggingFile)
@@ -185,27 +184,39 @@ class _PhotoCropStageState extends State<PhotoCropStage> {
                 child: Container(
                   margin: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xCC12101E),
+                    color: const Color(0xCC09090B),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: const Color(0xFFA78BFA),
+                      color: const Color(0xFF38BDF8),
                       width: 2.2,
                     ),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppIconBadge(
-                          iconName: 'upload',
-                          size: 46,
-                          fallbackIcon: Icons.cloud_upload_outlined,
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0x2438BDF8),
+                            border: Border.all(
+                              color: const Color(0x667DD3FC),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            LucideIcons.imageUp,
+                            size: 28,
+                            color: Color(0xFF7DD3FC),
+                          ),
                         ),
-                        SizedBox(height: 12),
-                        Text(
+                        const SizedBox(height: 12),
+                        const Text(
                           'Drop photo to open in GeoStamp Studio',
                           style: TextStyle(
-                            color: Color(0xFFF4F1FF),
+                            color: Color(0xFFFAFAFA),
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -371,10 +382,10 @@ class _PhotoCropStageState extends State<PhotoCropStage> {
                   right: 12,
                   bottom: 12,
                   child: Material(
-                    color: const Color(0xCC12101E),
+                    color: const Color(0xCC111114),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: Color(0x52C4B5FD)),
+                      side: const BorderSide(color: Color(0x5238BDF8)),
                     ),
                     child: InkWell(
                       onTap: _resetZoom,
@@ -387,16 +398,16 @@ class _PhotoCropStageState extends State<PhotoCropStage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const AppIconBadge(
-                              iconName: 'zoom-out',
-                              size: 14,
-                              fallbackIcon: Icons.zoom_out_map,
+                            const Icon(
+                              LucideIcons.minimize2,
+                              size: 13.5,
+                              color: Color(0xFF38BDF8),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               '${(scale * 100).round()}% • Reset',
                               style: const TextStyle(
-                                color: Color(0xFFF4F1FF),
+                                color: Color(0xFFFAFAFA),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -427,12 +438,12 @@ class _EmptyDropPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = isDark ? const Color(0x3DC4B5FD) : const Color(0x476D28D9);
-    final cardBg = isDark ? const Color(0xCC161326) : const Color(0xEBFFFFFF);
+    final border = isDark ? const Color(0x2EFFFFFF) : const Color(0x330F172A);
+    final cardBg = isDark ? const Color(0xCC15151A) : const Color(0xEBFFFFFF);
     final textColor =
-        isDark ? const Color(0xFFF4F1FF) : const Color(0xFF1C1535);
+        isDark ? const Color(0xFFFAFAFA) : const Color(0xFF0F172A);
     final mutedColor =
-        isDark ? const Color(0xFFA69EC9) : const Color(0xFF5D5385);
+        isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B);
 
     return Center(
       child: ConstrainedBox(
@@ -456,10 +467,23 @@ class _EmptyDropPlaceholder extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppIconBadge(
-                      iconName: 'upload',
-                      size: 44,
-                      fallbackIcon: Icons.add_photo_alternate_outlined,
+                    Container(
+                      width: 62,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark
+                            ? const Color(0x2438BDF8)
+                            : const Color(0x1C0284C7),
+                        border: Border.all(color: border),
+                      ),
+                      child: Icon(
+                        LucideIcons.imageUp,
+                        size: 27,
+                        color: isDark
+                            ? const Color(0xFF38BDF8)
+                            : const Color(0xFF0284C7),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -812,10 +836,10 @@ class _CropOverlayState extends State<_CropOverlay> {
                 width: visualW,
                 height: visualH,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFA78BFA),
+                  color: const Color(0xFF38BDF8),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color: const Color(0xFF0D0919),
+                    color: const Color(0xFF04131D),
                     width: 2,
                   ),
                   boxShadow: const [
@@ -950,7 +974,7 @@ class _CropMaskPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(
       maskPath,
-      Paint()..color = const Color(0x9E06050E),
+      Paint()..color = const Color(0xA607080B),
     );
   }
 
@@ -966,7 +990,7 @@ class _CropBoxGridPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final gridPaint = Paint()
-      ..color = const Color(0x42F4F1FF)
+      ..color = const Color(0x55E0F2FE)
       ..strokeWidth = 1.0;
 
     for (var i = 1; i <= 2; i++) {
@@ -979,7 +1003,7 @@ class _CropBoxGridPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..color = const Color(0xFFC4B5FD)
+        ..color = const Color(0xFF38BDF8)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0,
     );

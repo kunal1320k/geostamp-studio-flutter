@@ -354,7 +354,7 @@ void paintStampOnCanvas(
               style: TextStyle(
                 color: isField
                     ? const Color(0xFF7DD3FC)
-                    : const Color(0xFFDDD6FE),
+                    : const Color(0xFF7DD3FC),
                 fontSize: fSmall,
                 fontWeight: FontWeight.w600,
                 height: 1.25,
@@ -433,10 +433,10 @@ void paintStampOnCanvas(
 
   final cardFill = isField
       ? Color.fromRGBO(8, 15, 24, opacity)
-      : Color.fromRGBO(11, 10, 20, opacity);
+      : Color.fromRGBO(12, 13, 18, opacity);
   final cardStroke = isField
       ? const Color(0x6138BDF8)
-      : const Color(0x38C4B5FD);
+      : const Color(0x3838BDF8);
 
   // 1. Top-Right Brand Badge
   if (stamp.showTopBadge) {
@@ -504,7 +504,7 @@ void paintStampOnCanvas(
     } else {
       canvas.drawRect(mapRect, Paint()..color = const Color(0xFF1F2937));
       final gridPaint = Paint()
-        ..color = const Color(0x26C4B5FD)
+        ..color = const Color(0x2438BDF8)
         ..strokeWidth = math.max(0.8, 1.0 * u);
       for (var i = 1; i < 6; i++) {
         final gx = mapRect.left + (mapRect.width / 6.0) * i;
@@ -828,7 +828,7 @@ void _paintMinimalTemplate({
   canvas.drawRRect(
     barRRect,
     Paint()
-      ..color = const Color(0x38C4B5FD)
+      ..color = const Color(0x3838BDF8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(0.8, 1.2 * u),
   );
@@ -1009,7 +1009,7 @@ void _drawBadgeIconOrFallback({
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          const [Color(0xFF8B5CF6), Color(0xFFC084FC)],
+          const [Color(0xFF0284C7), Color(0xFF38BDF8)],
         ),
     );
     _drawVectorRedPin(
@@ -1018,8 +1018,8 @@ void _drawBadgeIconOrFallback({
       rect.center.dy + rect.height * 0.26,
       rect.height * 0.62,
       fillColor: Colors.white,
-      strokeColor: const Color(0xFF4C1D95),
-      holeColor: const Color(0xFF7C3AED),
+      strokeColor: const Color(0xFF0C4A6E),
+      holeColor: const Color(0xFF0284C7),
     );
   }
   canvas.restore();
@@ -1112,7 +1112,7 @@ void _drawTelemetryIcon({
   final c = rect.center;
   final r = rect.width * 0.42;
   final stroke = Paint()
-    ..color = const Color(0xFFC4B5FD)
+    ..color = const Color(0xFF7DD3FC)
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
@@ -1243,7 +1243,7 @@ void _drawTelemetryIcon({
         c,
         Offset(c.dx + r * 0.48, c.dy - r * 0.42),
         Paint()
-          ..color = const Color(0xFFA78BFA)
+          ..color = const Color(0xFF38BDF8)
           ..strokeCap = StrokeCap.round
           ..strokeWidth = math.max(1.0, rect.width * 0.10),
       );

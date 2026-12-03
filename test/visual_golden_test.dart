@@ -1,14 +1,21 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geostamp_studio/controllers/studio_controller.dart';
 import 'package:geostamp_studio/main.dart';
 import 'package:geostamp_studio/models/geo_stamp_state.dart';
 import 'package:geostamp_studio/screens/studio_home_screen.dart';
 import 'package:geostamp_studio/theme/app_theme.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final fontLoader = FontLoader('Lucide')
+      ..addFont(rootBundle.load('assets/fonts/lucide.ttf'));
+    await fontLoader.load();
+  });
+
   Future<({StudioController controller, ui.Image image})> buildTestRig(
     WidgetTester tester, {
     required AppThemeMode themeMode,
@@ -72,8 +79,8 @@ void main() {
       expect(find.text('Export Image'), findsOneWidget);
 
       final ctx = tester.element(find.byType(StudioHomeScreen));
-      expect(ctx.geoColors.bg, const Color(0xFF090812));
-      expect(ctx.geoColors.accent, const Color(0xFFA78BFA));
+      expect(ctx.geoColors.bg, const Color(0xFF09090B));
+      expect(ctx.geoColors.accent, const Color(0xFF38BDF8));
       expect(tester.takeException(), isNull);
 
       await expectLater(
@@ -98,8 +105,8 @@ void main() {
       );
 
       final ctx = tester.element(find.byType(StudioHomeScreen));
-      expect(ctx.geoColors.bg, const Color(0xFFF5F3FF));
-      expect(ctx.geoColors.accent, const Color(0xFF7C3AED));
+      expect(ctx.geoColors.bg, const Color(0xFFF4F5F7));
+      expect(ctx.geoColors.accent, const Color(0xFF0284C7));
       expect(tester.takeException(), isNull);
 
       await expectLater(

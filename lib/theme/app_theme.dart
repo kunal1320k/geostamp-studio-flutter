@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Custom theme extension holding the exact Lavender Dark and Lavender Light
-/// palette tokens mirrored from the GeoStamp Studio web CSS design system.
+/// Custom theme extension holding the Obsidian Studio (Dark) and Daylight
+/// Studio (Light) color tokens for GeoStamp Studio.
 @immutable
 class GeoThemeColors extends ThemeExtension<GeoThemeColors> {
   const GeoThemeColors({
@@ -54,53 +54,55 @@ class GeoThemeColors extends ThemeExtension<GeoThemeColors> {
   final Color success;
   final Color primaryButtonInk;
 
+  /// Obsidian Darkroom theme: neutral zinc/obsidian surfaces with crisp sky-cyan accent.
   static const GeoThemeColors dark = GeoThemeColors(
-    bg: Color(0xFF090812),
-    panel: Color(0xFF12101E),
-    panel2: Color(0xFF18152B),
-    panel3: Color(0xFF221D3B),
-    stageStart: Color(0xFF19152E),
-    stageEnd: Color(0xFF090812),
-    cardBg: Color(0xFF171428),
-    inputBg: Color(0xFF0D0B18),
-    dockBg: Color(0xFF0C0A16),
-    topBarBg: Color(0xF512101E),
-    modalBg: Color(0xFF161326),
-    titleColor: Color(0xFFC4B5FD),
-    border: Color(0x1FC4B5FD),
-    borderStrong: Color(0x3DC4B5FD),
-    text: Color(0xFFF4F1FF),
-    muted: Color(0xFFA69EC9),
-    accent: Color(0xFFA78BFA),
-    accentStrong: Color(0xFF8B5CF6),
-    accentSoft: Color(0x29A78BFA),
-    accent2: Color(0xFFC084FC),
+    bg: Color(0xFF09090B),
+    panel: Color(0xFF111114),
+    panel2: Color(0xFF18181D),
+    panel3: Color(0xFF23232A),
+    stageStart: Color(0xFF14151A),
+    stageEnd: Color(0xFF070709),
+    cardBg: Color(0xFF15151A),
+    inputBg: Color(0xFF0D0D11),
+    dockBg: Color(0xD9121217),
+    topBarBg: Color(0xD9101014),
+    modalBg: Color(0xFF141419),
+    titleColor: Color(0xFF7DD3FC),
+    border: Color(0x18FFFFFF),
+    borderStrong: Color(0x2EFFFFFF),
+    text: Color(0xFFFAFAFA),
+    muted: Color(0xFFA1A1AA),
+    accent: Color(0xFF38BDF8),
+    accentStrong: Color(0xFF0284C7),
+    accentSoft: Color(0x2438BDF8),
+    accent2: Color(0xFF22D3EE),
     danger: Color(0xFFF87171),
     success: Color(0xFF34D399),
-    primaryButtonInk: Color(0xFF0B0816),
+    primaryButtonInk: Color(0xFF04131D),
   );
 
+  /// Daylight Paper Studio theme: clean slate-white surfaces with cobalt-sky accent.
   static const GeoThemeColors light = GeoThemeColors(
-    bg: Color(0xFFF5F3FF),
+    bg: Color(0xFFF4F5F7),
     panel: Color(0xFFFFFFFF),
-    panel2: Color(0xFFEFEAFE),
-    panel3: Color(0xFFE3D9FD),
-    stageStart: Color(0xFFEDE9FE),
-    stageEnd: Color(0xFFE4DDF8),
+    panel2: Color(0xFFEDF0F5),
+    panel3: Color(0xFFE2E8F0),
+    stageStart: Color(0xFFECEFF4),
+    stageEnd: Color(0xFFE2E6EE),
     cardBg: Color(0xFFFFFFFF),
-    inputBg: Color(0xFFF8F6FE),
-    dockBg: Color(0xFFFFFFFF),
-    topBarBg: Color(0xF5FFFFFF),
+    inputBg: Color(0xFFF8FAFC),
+    dockBg: Color(0xEBFFFFFF),
+    topBarBg: Color(0xEBFFFFFF),
     modalBg: Color(0xFFFFFFFF),
-    titleColor: Color(0xFF5B21B6),
-    border: Color(0x246D28D9),
-    borderStrong: Color(0x476D28D9),
-    text: Color(0xFF1C1535),
-    muted: Color(0xFF5D5385),
-    accent: Color(0xFF7C3AED),
-    accentStrong: Color(0xFF6D28D9),
-    accentSoft: Color(0x247C3AED),
-    accent2: Color(0xFF8B5CF6),
+    titleColor: Color(0xFF0369A1),
+    border: Color(0x1A0F172A),
+    borderStrong: Color(0x330F172A),
+    text: Color(0xFF0F172A),
+    muted: Color(0xFF64748B),
+    accent: Color(0xFF0284C7),
+    accentStrong: Color(0xFF0369A1),
+    accentSoft: Color(0x1C0284C7),
+    accent2: Color(0xFF0EA5E9),
     danger: Color(0xFFDC2626),
     success: Color(0xFF059669),
     primaryButtonInk: Color(0xFFFFFFFF),
@@ -191,7 +193,7 @@ class GeoThemeColors extends ThemeExtension<GeoThemeColors> {
   }
 }
 
-/// Builds Material 3 [ThemeData] for Lavender Dark and Lavender Light themes.
+/// Builds Material 3 [ThemeData] for Obsidian Dark and Daylight Light themes.
 abstract final class AppTheme {
   static ThemeData dark() => _build(
         brightness: Brightness.dark,
@@ -215,7 +217,7 @@ abstract final class AppTheme {
       primaryContainer: colors.accentSoft,
       onPrimaryContainer: colors.titleColor,
       secondary: colors.accentStrong,
-      onSecondary: isDark ? const Color(0xFFF5F3FF) : Colors.white,
+      onSecondary: Colors.white,
       secondaryContainer: colors.panel2,
       onSecondaryContainer: colors.text,
       tertiary: colors.accent2,
@@ -255,21 +257,21 @@ abstract final class AppTheme {
         fillColor: colors.inputBg,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 9,
+          horizontal: 11,
+          vertical: 10,
         ),
         hintStyle: TextStyle(color: colors.muted, fontSize: 12),
         labelStyle: TextStyle(color: colors.muted, fontSize: 11.5),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: colors.borderStrong),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: colors.accent, width: 1.5),
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: colors.borderStrong),
         ),
       ),
@@ -278,7 +280,9 @@ abstract final class AppTheme {
         inactiveTrackColor: colors.borderStrong,
         thumbColor: colors.accent,
         overlayColor: colors.accentSoft,
-        trackHeight: 4,
+        trackHeight: 3.5,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -312,15 +316,15 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? const Color(0xFF1E1A33) : colors.text,
+        backgroundColor: isDark ? const Color(0xFF18181E) : colors.text,
         contentTextStyle: TextStyle(
-          color: isDark ? const Color(0xFFF5F3FF) : Colors.white,
+          color: isDark ? const Color(0xFFFAFAFA) : Colors.white,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: colors.borderStrong),
         ),
       ),
